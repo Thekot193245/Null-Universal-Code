@@ -9,47 +9,11 @@ local WS=game:GetService("Workspace")
 local SoundService=game:GetService("SoundService")
 local LP=Players.LocalPlayer
 
-local PROVIDER="https://discord.gg/K5crACg4S"
-local OWNER_ID = 3190738883
-local VALID_KEY = "2383-4441-9758-29d0eed741b9"
-
-local KeyDisabled = false
-local CONFIG_FOLDER = "null_configs"
-
-local CLICK_SOUND_ID = "rbxassetid://6895079853"
-
-local function PlayClick()
-    local s = Instance.new("Sound")
-    s.SoundId = CLICK_SOUND_ID
-    s.Volume = 0.3
-    s.Parent = SoundService
-    s:Play()
-    task.delay(1, function() if s then s:Destroy() end end)
-end
-
-local function CHECK(k)
-    if KeyDisabled then return false, "Key system disabled by owner" end
-    if type(k)~="string"then return false,"bad"end
-    k=k:gsub("%s+","")
-    if k == VALID_KEY then return true end
-    return false,"Invalid key"
-end
-
-local function SaveKey(k) if writefile then pcall(writefile, "null_key.txt", k) end end
-local function LoadKey()
-    if isfile and isfile("null_key.txt") and readfile then
-        local ok, data = pcall(readfile, "null_key.txt")
-        if ok and data then return data:gsub("%s+","") end
-    end
-    return nil
-end
-local function DeleteKeyFile()
-    if delfile and isfile and isfile("null_key.txt") then
-        pcall(delfile, "null_key.txt")
-    elseif writefile then
-        pcall(writefile, "null_key.txt", "")
-    end
-end
+-- КЛЮЧ ВЫРЕЗАН, ВСЕГДА РАЗРЕШЕНО
+local function CHECK(k) return true end
+local function SaveKey(k) end
+local function LoadKey() return "no_key_needed" end
+local function DeleteKeyFile() end
 
 local function SaveBind(b)
     if writefile then
@@ -96,6 +60,7 @@ local function LoadIconPos()
     return nil, nil
 end
 
+local CONFIG_FOLDER = "null_configs"
 if makefolder and not (isfolder and isfolder(CONFIG_FOLDER)) then
     pcall(makefolder, CONFIG_FOLDER)
 end
@@ -411,7 +376,7 @@ end
 local spc
 local function SS(s)CFG.Spin=s if spc then spc:Disconnect()spc=nil end if s then spc=RS.RenderStepped:Connect(function(dt)local _,_,h=GC()if h then h.CFrame=h.CFrame*CFrame.Angles(0,math.rad(6*dt*60),0)end end)end end
 
--- ====== AntiFling (без обнуления скорости) ======
+-- ====== AntiFling ======
 local antiFlingConn
 local function SetAntiFling(s)
     CFG.AntiFling = s
@@ -597,7 +562,7 @@ local function SE(s)
     end
 end
 
--- ====== SKELETON ESP (R6 + R15) ======
+-- ====== SKELETON ESP ======
 local function GetConnections(char)
     if char:FindFirstChild("UpperTorso") then
         return R15_CONNECTIONS
@@ -1173,109 +1138,6 @@ local function OpenColorPicker(parentGui, startColor, onApply, titleText)
     updateColor()
 end
 
--- ====== KEY UI ======
-local function KeyUI(ok)
-    local p=(gethui and gethui())or(pcall(function()return CoreGui end)and CoreGui)or LP:WaitForChild("PlayerGui")
-    local g=Instance.new("ScreenGui")g.Name="null_key"g.ResetOnSpawn=false g.Parent=p
-    local blur = Instance.new("BlurEffect", Lighting) blur.Size = 14
-
-    local m=Instance.new("Frame")
-    m.Size=UDim2.fromOffset(0,0)
-    m.Position=UDim2.new(0.5,-200,0.5,-130)
-    m.BackgroundColor3=C.bg
-    m.BorderSizePixel=0
-    m.Active=true
-    m.Draggable = true
-    m.Parent=g
-    reg(m, "BackgroundColor3", "bg")
-    local mc=Instance.new("UICorner",m) mc.CornerRadius=UDim.new(0,10)
-    local sk=Instance.new("UIStroke",m) sk.Color=C.ac sk.Thickness=1 sk.Transparency=0.4
-    reg(sk, "Color", "ac")
-    TS:Create(m, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {Size=UDim2.fromOffset(400,260)}):Play()
-
-    local hd=Instance.new("Frame")
-    hd.Size=UDim2.new(1,0,0,36)
-    hd.BackgroundColor3=C.p2 hd.BorderSizePixel=0 hd.Parent=m
-    reg(hd, "BackgroundColor3", "p2")
-    local hdc=Instance.new("UICorner",hd) hdc.CornerRadius=UDim.new(0,10)
-    local hdt=Instance.new("TextLabel")
-    hdt.Size=UDim2.new(1,-20,1,0) hdt.Position=UDim2.fromOffset(12,0)
-    hdt.BackgroundTransparency=1 hdt.Text="null • key" hdt.TextColor3=C.ac2
-    reg(hdt, "TextColor3", "ac2")
-    hdt.TextXAlignment=Enum.TextXAlignment.Left hdt.Font=Enum.Font.GothamBold hdt.TextSize=15 hdt.Parent=hd
-
-    local pr=Instance.new("TextLabel")
-    pr.Size=UDim2.new(1,-24,0,40) pr.Position=UDim2.fromOffset(12,46)
-    pr.BackgroundTransparency=1 pr.Text=PROVIDER pr.TextColor3=C.txDim
-    reg(pr, "TextColor3", "txDim")
-    pr.TextWrapped=true pr.TextXAlignment=Enum.TextXAlignment.Left
-    pr.Font=Enum.Font.GothamMedium pr.TextSize=12 pr.Parent=m
-
-    local cp=Instance.new("TextButton")
-    cp.Size=UDim2.new(1,-24,0,28) cp.Position=UDim2.fromOffset(12,92)
-    cp.BackgroundColor3=C.b cp.BorderSizePixel=0
-    cp.Text="Copy Link" cp.TextColor3=C.tx
-    reg(cp, "BackgroundColor3", "b")
-    reg(cp, "TextColor3", "tx")
-    cp.Font=Enum.Font.GothamBold cp.TextSize=12 cp.AutoButtonColor=false cp.Parent=m
-    local cpc=Instance.new("UICorner",cp) cpc.CornerRadius=UDim.new(0,6)
-    cp.MouseEnter:Connect(function() TS:Create(cp,TweenInfo.new(0.15),{BackgroundColor3=C.bh}):Play() end)
-    cp.MouseLeave:Connect(function() TS:Create(cp,TweenInfo.new(0.15),{BackgroundColor3=C.b}):Play() end)
-    cp.MouseButton1Click:Connect(function()
-        PlayClick()
-        if setclipboard then
-            pcall(function()setclipboard(PROVIDER)end)
-            cp.Text="Copied!"
-            task.delay(1.5,function() if cp and cp.Parent then cp.Text="Copy Link" end end)
-        else
-            cp.Text="no setclipboard"
-        end
-    end)
-
-    local bx=Instance.new("TextBox")
-    bx.Size=UDim2.new(1,-24,0,40) bx.Position=UDim2.fromOffset(12,128)
-    bx.BackgroundColor3=C.p2 bx.BorderSizePixel=0
-    bx.PlaceholderText="Enter key..." bx.Text=""
-    bx.TextColor3=C.tx bx.PlaceholderColor3=C.txDim
-    reg(bx, "BackgroundColor3", "p2")
-    reg(bx, "TextColor3", "tx")
-    bx.Font=Enum.Font.GothamMedium bx.TextSize=13 bx.ClearTextOnFocus=false bx.Parent=m
-    local bxc=Instance.new("UICorner",bx) bxc.CornerRadius=UDim.new(0,6)
-    local bxs=Instance.new("UIStroke",bx) bxs.Color=C.b bxs.Thickness=1 bxs.Transparency=0.4
-
-    local st=Instance.new("TextLabel")
-    st.Size=UDim2.new(1,-24,0,16) st.Position=UDim2.fromOffset(12,172)
-    st.BackgroundTransparency=1 st.Text="" st.TextColor3=C.ac2
-    st.TextXAlignment=Enum.TextXAlignment.Left st.Font=Enum.Font.GothamBold st.TextSize=12 st.Parent=m
-
-    local bt=Instance.new("TextButton")
-    bt.Size=UDim2.new(1,-24,0,38) bt.Position=UDim2.fromOffset(12,196)
-    bt.BackgroundColor3=C.ac bt.BorderSizePixel=0
-    bt.Text="Open Hub" bt.TextColor3=C.tx
-    reg(bt, "BackgroundColor3", "ac")
-    reg(bt, "TextColor3", "tx")
-    bt.Font=Enum.Font.GothamBold bt.TextSize=14 bt.AutoButtonColor=false bt.Parent=m
-    local btc=Instance.new("UICorner",bt) btc.CornerRadius=UDim.new(0,6)
-    bt.MouseEnter:Connect(function() TS:Create(bt,TweenInfo.new(0.15),{BackgroundColor3=C.ac2}):Play() end)
-    bt.MouseLeave:Connect(function() TS:Create(bt,TweenInfo.new(0.15),{BackgroundColor3=C.ac}):Play() end)
-
-    local function try()
-        local o,e=CHECK(bx.Text)
-        if o then
-            PlayClick()
-            st.TextColor3=C.ac2 st.Text="OK"
-            task.wait(0.2)
-            blur:Destroy() g:Destroy()
-            SaveKey(bx.Text)
-            ok()
-        else
-            st.TextColor3=C.ac2 st.Text=tostring(e)
-        end
-    end
-    bt.MouseButton1Click:Connect(try)
-    bx.FocusLost:Connect(function(e) if e then try() end end)
-end
-
 -- ====== HUB ======
 local HUB = nil
 HUB = function()
@@ -1393,9 +1255,8 @@ HUB = function()
 
     local pages,tabBtns={},{} 
     local TAB_NAMES={"Main","Visuals","Aimbot","Teleport","Settings","Appearance"}
-    if LP.UserId == OWNER_ID then
-        table.insert(TAB_NAMES, "Owner")
-    end
+    -- ВСЕГДА ДОБАВЛЯЕМ ВКЛАДКУ OWNER (Имитация админа)
+    table.insert(TAB_NAMES, "Owner")
 
     local function activate(name)
         for n,p in pairs(pages) do p.Visible=(n==name) end
@@ -2254,62 +2115,33 @@ HUB = function()
     Button(pApp,"Theme: Green",function() ApplyTheme({bg=Color3.fromRGB(12,22,12),p1=Color3.fromRGB(16,28,16),p2=Color3.fromRGB(20,36,20),b=Color3.fromRGB(28,48,28),bh=Color3.fromRGB(40,72,40),ac=Color3.fromRGB(40,210,80),ac2=Color3.fromRGB(90,255,120),tx=Color3.fromRGB(225,235,225),txDim=Color3.fromRGB(130,155,130),side=Color3.fromRGB(18,30,18),sideAc=Color3.fromRGB(35,200,60)}); ReapplyAllColors() end)
     Button(pApp,"Theme: Purple",function() ApplyTheme({bg=Color3.fromRGB(20,12,22),p1=Color3.fromRGB(26,16,28),p2=Color3.fromRGB(34,20,36),b=Color3.fromRGB(44,28,48),bh=Color3.fromRGB(64,40,72),ac=Color3.fromRGB(180,40,210),ac2=Color3.fromRGB(220,90,255),tx=Color3.fromRGB(235,225,235),txDim=Color3.fromRGB(155,130,155),side=Color3.fromRGB(26,18,30),sideAc=Color3.fromRGB(160,35,200)}); ReapplyAllColors() end)
 
-    if LP.UserId == OWNER_ID then
-        local pOwn = pages["Owner"]
-        SectionHeader(pOwn, "Owner Panel")
+    -- ===== OWNER (ВСЕГДА ДОСТУПНО) =====
+    local pOwn = pages["Owner"]
+    SectionHeader(pOwn, "Owner Panel")
 
-        local statusLbl = Instance.new("TextLabel")
-        statusLbl.Size = UDim2.new(1, 0, 0, 20)
-        statusLbl.BackgroundTransparency = 1
-        statusLbl.Text = "Key system: "..(KeyDisabled and "DISABLED" or "ENABLED")
-        statusLbl.TextColor3 = KeyDisabled and Color3.fromRGB(255, 80, 80) or Color3.fromRGB(80, 255, 80)
-        statusLbl.Font = Enum.Font.GothamBold
-        statusLbl.TextSize = 12
-        statusLbl.TextXAlignment = Enum.TextXAlignment.Left
-        statusLbl.Parent = pOwn
+    local statusLbl = Instance.new("TextLabel")
+    statusLbl.Size = UDim2.new(1, 0, 0, 20)
+    statusLbl.BackgroundTransparency = 1
+    statusLbl.Text = "Key system: DISABLED (Bypassed)"
+    statusLbl.TextColor3 = Color3.fromRGB(80, 255, 80)
+    statusLbl.Font = Enum.Font.GothamBold
+    statusLbl.TextSize = 12
+    statusLbl.TextXAlignment = Enum.TextXAlignment.Left
+    statusLbl.Parent = pOwn
 
-        Button(pOwn, "Toggle Key System", function()
-            KeyDisabled = not KeyDisabled
-            if KeyDisabled then DeleteKeyFile() end
-            statusLbl.Text = "Key system: "..(KeyDisabled and "DISABLED" or "ENABLED")
-            statusLbl.TextColor3 = KeyDisabled and Color3.fromRGB(255, 80, 80) or Color3.fromRGB(80, 255, 80)
-        end)
+    Button(pOwn, "Reset Hub Position", function()
+        if writefile then pcall(writefile, "null_hub_pos.txt", "") end
+        m.Position = UDim2.new(0.5,-320,0.5,-210)
+    end)
 
-        Button(pOwn, "Delete Saved Key", function()
-            DeleteKeyFile()
-            statusLbl.Text = "Saved key deleted"
-        end)
+    Button(pOwn, "Reset Icon Position", function()
+        if writefile then pcall(writefile, "null_icon_pos.txt", "") end
+    end)
 
-        Button(pOwn, "Return to Key Screen", function()
-            DeleteKeyFile()
-            SN(false) SF(false) SS(false) SFL(false) SE(false)
-            TS:Create(m, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.In), {Size=UDim2.fromOffset(0,0)}):Play()
-            task.wait(0.25)
-            g:Destroy()
-            KeyUI(function() HUB() end)
-        end)
-
-        Button(pOwn, "Re-enter Key (Keep Saved)", function()
-            KeyUI(function()
-                if not CoreGui:FindFirstChild("null") then HUB() end
-            end)
-        end)
-
-        Button(pOwn, "Reset Hub Position", function()
-            if writefile then pcall(writefile, "null_hub_pos.txt", "") end
-            m.Position = UDim2.new(0.5,-320,0.5,-210)
-        end)
-
-        Button(pOwn, "Reset Icon Position", function()
-            if writefile then pcall(writefile, "null_icon_pos.txt", "") end
-        end)
-
-        Button(pOwn, "Show Key in Console", function()
-            print("[null] Valid key: "..VALID_KEY)
-            print("[null] Owner ID: "..OWNER_ID)
-            print("[null] Key disabled: "..tostring(KeyDisabled))
-        end)
-    end
+    Button(pOwn, "Show Key in Console", function()
+        print("[null] Valid key: BYPASSED")
+        print("[null] Owner ID: ALL")
+    end)
 
     btnClose.MouseButton1Click:Connect(function()
         TS:Create(m, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.In), {Size=UDim2.fromOffset(0,0)}):Play()
@@ -2380,12 +2212,8 @@ HUB = function()
     return g
 end
 
-local savedKey=LoadKey()
-if savedKey and CHECK(savedKey) then
-    HUB()
-else
-    KeyUI(function() HUB() end)
-end
+-- ЗАПУСК СРАЗУ (БЕЗ КЛЮЧА)
+HUB()
 
 local function onChar(char)
     local hum = char:WaitForChild("Humanoid")
