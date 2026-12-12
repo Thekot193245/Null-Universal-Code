@@ -1,6 +1,7 @@
-# 🚀 Null Universal Code | Cracked (No Key)
+# 🚀 Null Universal Code | Open Source
 
-This is a cracked version of the **Null Universal** script. The original required a Key System, but the key check has been completely removed here. The script launches instantly.
+This is the source code for the **Null Universal** script. 
+Feel free to download, edit, and modify the code to fit your needs. 
 
 ## ⚡ Features
 - 🎯 **Aimbot** (FOV, Smooth, Prediction)
@@ -9,10 +10,13 @@ This is a cracked version of the **Null Universal** script. The original require
 - 🛡️ **Anti-Fling**
 - 🔧 **Configs** (Save and load)
 
-## 📥 How to Use
-1. Copy the code below.
-2. Paste it into your executor (Xeno, Solara, Wave).
-3. Press **Execute**.
+## 📥 How to Use (For Developers)
+1. Click on the `Null.lua` file in this repository.
+2. Click the **"Download raw file"** button (or copy the code).
+3. Open the code in your own script editor.
+4. Edit the code, change the UI, or add your own features.
+5. Save your changes and run the script in your executor (Xeno, Solara, Wave).
 
-```lua
-loadstring(game:HttpGet("https://raw.githubusercontent.com/Thekot193245/Null-Universal-Code/main/Null%20Universal%20Code.lua"))()
+## 💬 Feedback
+If you make something cool with this code, or if you find bugs, feel free to open an Issue. 
+If you like the source, please leave a ⭐ star!
